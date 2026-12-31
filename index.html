@@ -4,27 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Our Journey to 2027 | Happy New Year Sharmistha</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #0f0c29;
-      --bg-mid: #302b63;
-      --bg-light: #24243e;
-      --accent: #ff6b81;
+      --bg-dark: #090718;
+      --bg-mid: #231b4a;
+      --bg-light: #16152c;
+      --accent: #ff5d7a;
+      --accent-rose: #ff9ebb;
       --accent-gold: #ffd166;
       --text-main: #f8f9fa;
-      --text-muted: #c8c6e0;
+      --text-muted: #d0cee8;
       --card-bg: rgba(255, 255, 255, 0.08);
+      --curtain: #5a0b22;
+      --curtain-dark: #28030f;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: 'Poppins', sans-serif;
-      background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-mid) 50%, var(--bg-light) 100%);
+      background: radial-gradient(circle at top, #2c1e5a 0%, var(--bg-dark) 62%, #05040d 100%);
       color: var(--text-main);
       overflow-x: hidden;
       min-height: 100vh;
+    }
+
+    body.midnight-active {
+      background: radial-gradient(circle at top, #4d1945 0%, #1b0d2e 55%, #070512 100%);
     }
 
     .stars {
@@ -33,12 +40,107 @@
       pointer-events: none;
       background-image:
         radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 40px 70px, #ffd166, rgba(0,0,0,0)),
+        radial-gradient(2.2px 2.2px at 40px 70px, #ffd166, rgba(0,0,0,0)),
         radial-gradient(1.5px 1.5px at 90px 40px, #fff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 160px 120px, #ff6b81, rgba(0,0,0,0));
+        radial-gradient(2px 2px at 160px 120px, #ff5d7a, rgba(0,0,0,0));
       background-size: 200px 200px;
-      opacity: 0.4;
+      opacity: 0.45;
       z-index: 0;
+    }
+
+    /* Full-screen Fireworks Canvas */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    body.midnight-active #fireworksCanvas { opacity: 1; }
+
+    /* Dramatic Midnight Curtain Overlay */
+    .curtain-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      pointer-events: none;
+      display: flex;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease;
+    }
+
+    .curtain-stage.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .curtain-panel {
+      width: 50%;
+      height: 100%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--curtain-dark) 0px,
+          var(--curtain) 28px,
+          #7b1231 46px,
+          var(--curtain-dark) 72px
+        );
+      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.75);
+      transition: transform 1.8s cubic-bezier(0.77, 0, 0.175, 1);
+      position: relative;
+    }
+
+    .curtain-panel.left { transform: translateX(0); border-right: 4px solid var(--accent-gold); }
+    .curtain-panel.right { transform: translateX(0); border-left: 4px solid var(--accent-gold); }
+
+    .curtain-stage.open .curtain-panel.left { transform: translateX(-102%); }
+    .curtain-stage.open .curtain-panel.right { transform: translateX(102%); }
+
+    .curtain-crest {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 125;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.9s ease;
+      padding: 28px 36px;
+      border-radius: 28px;
+      background: rgba(12, 6, 24, 0.85);
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 50px rgba(255, 209, 102, 0.45);
+    }
+
+    .curtain-crest.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .curtain-crest.hide {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    .curtain-crest p {
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .curtain-crest h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      color: #fff;
+      text-shadow: 0 0 24px rgba(255, 93, 122, 0.85);
     }
 
     /* Floating Music Player */
@@ -46,8 +148,8 @@
       position: fixed;
       bottom: 20px;
       right: 20px;
-      z-index: 100;
-      background: rgba(255, 107, 129, 0.92);
+      z-index: 105;
+      background: linear-gradient(135deg, var(--accent), #c9184a);
       color: #fff;
       border: 2px solid var(--accent-gold);
       border-radius: 50px;
@@ -56,11 +158,11 @@
       font-size: 0.9rem;
       font-weight: 500;
       cursor: pointer;
-      box-shadow: 0 8px 25px rgba(255, 107, 129, 0.45);
+      box-shadow: 0 8px 28px rgba(255, 93, 122, 0.5);
       display: flex;
       align-items: center;
       gap: 8px;
-      transition: transform 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s ease;
     }
 
     .music-btn:hover { transform: scale(1.06); }
@@ -70,21 +172,21 @@
     /* Hero Section */
     header {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       text-align: center;
-      padding: 70px 20px 40px;
-      max-width: 820px;
+      padding: 72px 20px 38px;
+      max-width: 860px;
       margin: 0 auto;
     }
 
     .badge {
       display: inline-block;
-      padding: 6px 16px;
+      padding: 6px 18px;
       border-radius: 50px;
-      background: rgba(255, 107, 129, 0.2);
+      background: rgba(255, 93, 122, 0.22);
       border: 1px solid var(--accent);
       color: var(--accent-gold);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       letter-spacing: 2px;
       text-transform: uppercase;
       margin-bottom: 18px;
@@ -92,65 +194,86 @@
 
     header h1 {
       font-family: 'Playfair Display', serif;
-      font-size: clamp(2.3rem, 6vw, 3.8rem);
-      line-height: 1.2;
+      font-size: clamp(2.4rem, 6.2vw, 4.1rem);
+      line-height: 1.15;
       margin-bottom: 14px;
-      background: linear-gradient(90deg, #ffffff, #ffd166, #ff6b81);
+      background: linear-gradient(90deg, #ffffff, #ffd166, #ff9ebb);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(255, 93, 122, 0.35));
     }
 
     header p {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       color: var(--text-muted);
       font-weight: 300;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
-    /* Countdown Timer */
+    .countdown-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
     .countdown-box {
       display: inline-flex;
-      gap: 14px;
+      gap: 16px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 209, 102, 0.4);
-      padding: 16px 26px;
-      border-radius: 20px;
-      backdrop-filter: blur(10px);
-      margin-bottom: 26px;
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      padding: 16px 28px;
+      border-radius: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 35px rgba(255, 93, 122, 0.22);
       flex-wrap: wrap;
       justify-content: center;
     }
 
-    .time-unit {
-      min-width: 64px;
-      text-align: center;
-    }
-
+    .time-unit { min-width: 68px; text-align: center; }
     .time-unit span {
       display: block;
-      font-size: 1.8rem;
+      font-size: 1.95rem;
       font-weight: 600;
       color: var(--accent-gold);
       line-height: 1.1;
     }
-
     .time-unit small {
       font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
       color: var(--text-muted);
     }
 
     .celebration-msg {
       font-family: 'Playfair Display', serif;
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       color: var(--accent-gold);
       display: none;
+      text-shadow: 0 0 18px rgba(255, 209, 102, 0.7);
+    }
+
+    .preview-btn {
+      background: transparent;
+      color: var(--accent-rose);
+      border: 1px dashed rgba(255, 209, 102, 0.65);
+      padding: 7px 16px;
+      border-radius: 30px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .preview-btn:hover {
+      background: rgba(255, 209, 102, 0.14);
+      color: #fff;
     }
 
     .scroll-cue {
       display: block;
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 0.9rem;
       color: var(--accent-gold);
       animation: bounce 2s infinite;
@@ -165,7 +288,7 @@
     /* Route Map Timeline */
     .route-container {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       max-width: 1000px;
       margin: 0 auto;
       padding: 40px 20px 100px;
@@ -196,7 +319,7 @@
       height: 0%;
       transform: translateX(-50%);
       background: linear-gradient(180deg, var(--accent), var(--accent-gold));
-      box-shadow: 0 0 15px var(--accent);
+      box-shadow: 0 0 18px var(--accent);
       transition: height 0.15s ease-out;
       z-index: 1;
     }
@@ -206,7 +329,7 @@
       width: 50%;
       padding: 20px 45px;
       opacity: 0;
-      transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 2;
     }
 
@@ -222,7 +345,7 @@
       border-radius: 50%;
       background: var(--accent);
       border: 4px solid var(--bg-dark);
-      box-shadow: 0 0 0 3px var(--accent-gold), 0 0 18px var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-gold), 0 0 20px var(--accent);
       z-index: 3;
       transition: transform 0.4s ease;
     }
@@ -233,18 +356,21 @@
 
     .card {
       background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
       overflow: hidden;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-      transition: transform 0.4s ease, border-color 0.4s ease;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
     }
 
-    .card:hover { transform: translateY(-6px); border-color: var(--accent); }
+    .card:hover {
+      transform: translateY(-7px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 22px 45px rgba(255, 93, 122, 0.25);
+    }
 
-    /* Slideshow Container inside each Card */
     .slideshow {
       position: relative;
       width: 100%;
@@ -261,22 +387,28 @@
       object-fit: cover;
       opacity: 0;
       transition: opacity 0.8s ease;
+      animation: kenBurns 12s ease-in-out infinite alternate;
     }
 
     .slideshow img.active { opacity: 1; }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate(0, 0); }
+      100% { transform: scale(1.08) translate(-1.5%, -1%); }
+    }
 
     .slide-btn {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.48);
       color: #fff;
       border: none;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       cursor: pointer;
-      font-size: 1rem;
+      font-size: 1.1rem;
       z-index: 4;
       display: flex;
       align-items: center;
@@ -292,50 +424,31 @@
       top: 12px;
       right: 12px;
       z-index: 4;
-      background: rgba(16, 185, 129, 0.9);
+      background: rgba(16, 185, 129, 0.92);
       color: #fff;
       font-size: 0.72rem;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 20px;
     }
 
     .card-content { padding: 20px; }
+    .date { font-size: 0.84rem; font-weight: 600; color: var(--accent-gold); letter-spacing: 1px; margin-bottom: 6px; display: block; }
+    .card-content h3 { font-family: 'Playfair Display', serif; font-size: 1.45rem; margin-bottom: 8px; color: #fff; }
+    .card-content p { font-size: 0.92rem; line-height: 1.62; color: var(--text-muted); }
 
-    .date {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent-gold);
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .card-content h3 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.45rem;
-      margin-bottom: 8px;
-      color: #fff;
-    }
-
-    .card-content p {
-      font-size: 0.92rem;
-      line-height: 1.6;
-      color: var(--text-muted);
-    }
-
-    /* Next Stop Section */
+    /* Next Stop & Secret 2027 Vault */
     .next-stop {
       position: relative;
       z-index: 2;
-      max-width: 720px;
-      margin: 40px auto 0;
+      max-width: 760px;
+      margin: 48px auto 0;
       text-align: center;
-      background: linear-gradient(135deg, rgba(255, 107, 129, 0.2), rgba(255, 209, 102, 0.15));
+      background: linear-gradient(135deg, rgba(255, 93, 122, 0.22), rgba(255, 209, 102, 0.14));
       border: 2px dashed var(--accent-gold);
-      border-radius: 26px;
+      border-radius: 28px;
       padding: 45px 30px;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       opacity: 0;
       transform: scale(0.92);
       transition: all 0.9s ease;
@@ -356,15 +469,15 @@
       letter-spacing: 1px;
     }
 
-    .next-stop h2 { font-family: 'Playfair Display', serif; font-size: 2.1rem; margin-bottom: 14px; }
-    .next-stop p { color: var(--text-main); font-size: 1rem; line-height: 1.7; margin-bottom: 24px; }
+    .next-stop h2 { font-family: 'Playfair Display', serif; font-size: 2.15rem; margin-bottom: 14px; }
+    .next-stop p { color: var(--text-main); font-size: 1rem; line-height: 1.7; margin-bottom: 22px; }
 
     .plans-list {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 26px;
     }
 
     .plan-chip {
@@ -375,11 +488,41 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
+    .vault-box {
+      margin-top: 10px;
+      padding: 24px;
+      border-radius: 20px;
+      background: rgba(9, 7, 24, 0.65);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vault-content {
+      filter: blur(8px);
+      user-select: none;
+      transition: filter 1s ease, opacity 1s ease;
+      opacity: 0.45;
+    }
+
+    body.midnight-active .vault-content {
+      filter: blur(0);
+      user-select: auto;
+      opacity: 1;
+    }
+
+    .vault-lock-banner {
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+      font-weight: 500;
+    }
+
     footer {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       text-align: center;
-      padding: 40px 20px 80px;
+      padding: 40px 20px 84px;
       color: var(--text-muted);
       font-size: 0.9rem;
     }
@@ -395,8 +538,18 @@
 </head>
 <body>
   <div class="stars"></div>
+  <canvas id="fireworksCanvas"></canvas>
 
-  <!-- Put your song file named "song.mp3" in the same folder -->
+  <!-- Midnight Velvet Curtain Raisers -->
+  <div class="curtain-stage" id="curtainStage">
+    <div class="curtain-panel left"></div>
+    <div class="curtain-panel right"></div>
+  </div>
+  <div class="curtain-crest" id="curtainCrest">
+    <p>12:00 AM • 1 January 2027</p>
+    <h2>Happy New Year, Sharmistha ✨</h2>
+  </div>
+
   <audio id="bgMusic" loop>
     <source src="song.mp3" type="audio/mpeg">
   </audio>
@@ -409,11 +562,16 @@
     <h1>Our Journey Together,<br>Sharmistha ❤️</h1>
     <p>From May 13, 2024 to today — every mile, every laugh, every stop we made together.</p>
 
-    <div class="countdown-box" id="countdown">
-      <div class="time-unit"><span id="hours">00</span><small>Hours</small></div>
-      <div class="time-unit"><span id="minutes">00</span><small>Mins</small></div>
-      <div class="time-unit"><span id="seconds">00</span><small>Secs</small></div>
-      <div class="celebration-msg" id="celebrationMsg">🎉 Happy New Year 2027, My Love! 🎉</div>
+    <div class="countdown-wrap">
+      <div class="countdown-box" id="countdown">
+        <div class="time-unit"><span id="hours">00</span><small>Hours</small></div>
+        <div class="time-unit"><span id="minutes">00</span><small>Mins</small></div>
+        <div class="time-unit"><span id="seconds">00</span><small>Secs</small></div>
+        <div class="celebration-msg" id="celebrationMsg">🎆 Happy New Year 2027, My Love! 🎆</div>
+      </div>
+      <button class="preview-btn" id="previewCurtainBtn" onclick="triggerMidnightCurtain()">
+        ✨ Preview Midnight Curtain & Fireworks
+      </button>
     </div>
 
     <span class="scroll-cue">↓ Scroll to follow our route ↓</span>
@@ -429,9 +587,8 @@
       <div class="card">
         <div class="slideshow">
           <span class="status-pill">✓ Completed</span>
-          <!-- Replace with your photos like kiss1.jpg, kiss2.jpg -->
-          <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80" class="active" alt="First Kiss">
-          <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="Ganga Ghat">
+          <img src="kiss1.png" class="active" alt="First Kiss and Ganga Ghat">
+          <img src="ghat1.jpg" alt="Ganga Ghat">
           <button class="slide-btn prev" onclick="changeSlide(this, -1)">‹</button>
           <button class="slide-btn next" onclick="changeSlide(this, 1)">›</button>
         </div>
@@ -449,8 +606,8 @@
       <div class="card">
         <div class="slideshow">
           <span class="status-pill">✓ Completed</span>
-          <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" class="active" alt="First Date">
-          <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80" alt="Coffee Date">
+          <img src="date1.png" class="active" alt="First Date">
+          <img src="date2.jpg" alt="Coffee Date">
           <button class="slide-btn prev" onclick="changeSlide(this, -1)">‹</button>
           <button class="slide-btn next" onclick="changeSlide(this, 1)">›</button>
         </div>
@@ -468,8 +625,8 @@
       <div class="card">
         <div class="slideshow">
           <span class="status-pill">✓ Completed</span>
-          <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80" class="active" alt="Durga Puja">
-          <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80" alt="Festive Lights">
+          <img src="puja1.png" class="active" alt="Durga Puja">
+          <img src="puja2.jpg" alt="Festive Lights">
           <button class="slide-btn prev" onclick="changeSlide(this, -1)">‹</button>
           <button class="slide-btn next" onclick="changeSlide(this, 1)">›</button>
         </div>
@@ -487,8 +644,8 @@
       <div class="card">
         <div class="slideshow">
           <span class="status-pill">✓ Completed</span>
-          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" class="active" alt="Puri Beach">
-          <img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=800&q=80" alt="Ocean Waves">
+          <img src="puri1.png" class="active" alt="Puri Beach">
+          <img src="puri2.jpg" alt="Ocean Waves">
           <button class="slide-btn prev" onclick="changeSlide(this, -1)">‹</button>
           <button class="slide-btn next" onclick="changeSlide(this, 1)">›</button>
         </div>
@@ -506,8 +663,8 @@
       <div class="card">
         <div class="slideshow">
           <span class="status-pill">✓ Completed</span>
-          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" class="active" alt="First Mountain">
-          <img src="https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=800&q=80" alt="Misty Hills">
+          <img src="mountain1.jpg" class="active" alt="First Mountain">
+          <img src="mountain2.jpg" alt="Misty Hills">
           <button class="slide-btn prev" onclick="changeSlide(this, -1)">‹</button>
           <button class="slide-btn next" onclick="changeSlide(this, 1)">›</button>
         </div>
@@ -525,8 +682,8 @@
       <div class="card">
         <div class="slideshow">
           <span class="status-pill">✓ Completed</span>
-          <img src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80" class="active" alt="First Bike Ride">
-          <img src="https://images.unsplash.com/photo-1558980664-769d59546b3d?auto=format&fit=crop&w=800&q=80" alt="Open Road">
+          <img src="bike1.jpg" class="active" alt="First Bike Ride">
+          <img src="bike2.jpg" alt="Open Road">
           <button class="slide-btn prev" onclick="changeSlide(this, -1)">‹</button>
           <button class="slide-btn next" onclick="changeSlide(this, 1)">›</button>
         </div>
@@ -544,8 +701,8 @@
       <div class="card">
         <div class="slideshow">
           <span class="status-pill">✓ Completed</span>
-          <img src="https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=800&q=80" class="active" alt="New Year Party">
-          <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80" alt="Celebration">
+          <img src="ny1.jpg" class="active" alt="New Year Party">
+          <img src="ny2.jpg" alt="Celebration">
           <button class="slide-btn prev" onclick="changeSlide(this, -1)">‹</button>
           <button class="slide-btn next" onclick="changeSlide(this, 1)">›</button>
         </div>
@@ -557,14 +714,13 @@
       </div>
     </div>
 
-    <!-- Next Stop -->
+    <!-- Next Stop & Midnight Vault -->
     <div class="next-stop">
       <span class="tag">Next Destination • 2027 & Beyond</span>
       <h2>To Be Continued With You... ✨</h2>
       <p>
         All those milestones are checked off our map, and they’re only the beginning.
         Thank you for being my favorite travel partner, my safe place, and my love.
-        Here’s to a Happy New Year 2027 filled with new roads!
       </p>
       <div class="plans-list">
         <span class="plan-chip">🛣️ Longer Bike Trips</span>
@@ -572,9 +728,19 @@
         <span class="plan-chip">📸 New Memories to Frame</span>
         <span class="plan-chip">💍 Endless Years Together</span>
       </div>
-      <p style="font-size: 0.95rem; color: var(--accent-gold); margin-bottom: 0;">
-        With all my love,<br><strong>Soham (Somu)</strong>
-      </p>
+
+      <div class="vault-box">
+        <div class="vault-lock-banner" id="vaultBanner">🔒 Unlocks Automatically at 12:00 AM (1 Jan 2027)</div>
+        <div class="vault-content">
+          <p style="margin-bottom: 10px; color: var(--accent-gold); font-family: 'Playfair Display', serif; font-size: 1.25rem;">
+            My 2027 Promise to You
+          </p>
+          <p style="margin-bottom: 0;">
+            No matter which highway, posting, or hill station 2027 takes us to, I’m choosing your hand every single mile.
+            Happy New Year, Sharmistha — <strong>Soham (Somu)</strong>
+          </p>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -621,15 +787,117 @@
       isPlaying = !isPlaying;
     }
 
-    // 4. Countdown to Jan 1, 2027 00:00:00
+    // 4. Fireworks Canvas Engine
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let fireworksRunning = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function spawnBurst() {
+      const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+      const y = Math.random() * canvas.height * 0.45 + canvas.height * 0.08;
+      const palette = ['#ffd166', '#ff5d7a', '#ff9ebb', '#72efdd', '#ffffff'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+
+      for (let i = 0; i < 42; i++) {
+        const angle = (Math.PI * 2 * i) / 42 + Math.random() * 0.15;
+        const speed = Math.random() * 4.5 + 1.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.018 + 0.012,
+          color
+        });
+      }
+    }
+
+    function animateFireworks() {
+      if (!fireworksRunning) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (Math.random() < 0.08) spawnBurst();
+
+      particles = particles.filter(p => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045;
+        p.alpha -= p.decay;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(animateFireworks);
+    }
+
+    // 5. Midnight Curtain Raiser Trigger
+    let midnightTriggered = false;
+    function triggerMidnightCurtain() {
+      const stage = document.getElementById('curtainStage');
+      const crest = document.getElementById('curtainCrest');
+      const banner = document.getElementById('vaultBanner');
+
+      document.body.classList.add('midnight-active');
+      document.querySelectorAll('.time-unit').forEach(el => el.style.display = 'none');
+      document.getElementById('celebrationMsg').style.display = 'block';
+      banner.textContent = '🔓 Unlocked for 2027 • Secret Note Revealed';
+
+      if (!fireworksRunning) {
+        fireworksRunning = true;
+        spawnBurst();
+        spawnBurst();
+        animateFireworks();
+      }
+
+      stage.classList.remove('open');
+      crest.classList.remove('hide');
+      stage.classList.add('active');
+      crest.classList.add('show');
+
+      setTimeout(() => {
+        stage.classList.add('open');
+        crest.classList.add('hide');
+      }, 1500);
+
+      setTimeout(() => {
+        stage.classList.remove('active');
+        crest.classList.remove('show');
+      }, 3400);
+
+      if (!isPlaying && bgMusic.readyState > 0) {
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          musicBtn.classList.add('playing');
+          musicText.textContent = 'Pause Song';
+        }).catch(() => {});
+      }
+    }
+
+    // 6. Countdown to Jan 1, 2027 00:00:00
     const targetDate = new Date('January 1, 2027 00:00:00').getTime();
     function updateCountdown() {
       const now = new Date().getTime();
       const diff = targetDate - now;
 
       if (diff <= 0) {
-        document.querySelectorAll('.time-unit').forEach(el => el.style.display = 'none');
-        document.getElementById('celebrationMsg').style.display = 'block';
+        if (!midnightTriggered) {
+          midnightTriggered = true;
+          triggerMidnightCurtain();
+        }
         return;
       }
 
@@ -644,7 +912,7 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // 5. Card Slideshow Controls (Auto + Manual)
+    // 7. Card Slideshow Controls
     function changeSlide(btn, dir) {
       const container = btn.parentElement;
       const imgs = container.querySelectorAll('img');
